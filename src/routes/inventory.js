@@ -62,10 +62,15 @@ router.post('/', upload.single('photo'), async (req, res) => {
     throw err;
   }
 });
-
+// ---- GET /inventory/:id ----
+router.get('/:id', async (req, res) => {
+  const row = await findOr404(req.params.id);
+  res.json(toDto(row, req));
+});
 // ===== сюди додаємо нові маршрути (над блоком 405) =====
 
 // ===== 405 =====
 router.all('/', methodNotAllowed('GET', 'POST'));
+router.all('/:id', methodNotAllowed('GET', 'PATCH', 'DELETE'));
 
 export default router;
