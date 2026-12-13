@@ -128,6 +128,13 @@ router.put('/:id/photo', upload.single('photo'), async (req, res) => {
   await removePhoto(dir, row.photo_file);
   res.json(toDto(updated, req));
 });
+// ---- DELETE /inventory/:id ----
+router.delete('/:id', async (req, res) => {
+  const row = await findOr404(req.params.id);
+  await db.none('DELETE FROM inventory WHERE id = $1', [row.id]);
+  await removePhoto(req.app.get('photosDir'), row.photo_file);
+  res.status(204).end();
+});
 // ===== сюди додаємо нові маршрути (над блоком 405) =====
 
 // ===== 405 =====
