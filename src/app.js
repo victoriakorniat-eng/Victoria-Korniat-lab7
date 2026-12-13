@@ -1,3 +1,4 @@
+import search from './routes/search.js';
 import inventory from './routes/inventory.js';
 import forms from './routes/forms.js';
 import express from 'express';
@@ -11,6 +12,7 @@ export function createApp({ photosDir }) {
   // ===== сюди додаємо маршрути =====
   app.use('/forms', forms);
   app.use('/inventory', inventory);
+    app.use('/search', search);
   app.use(notFound);
   app.use(errorHandler);
   return app;
