@@ -95,6 +95,39 @@ router.patch('/:id', express.json(), async (req, res) => {
   );
   res.json(toDto(updated, req));
 });
+// ---- GET /inventory/:id/photo ----
+router.get('/:id/photo', async (req, res) => {
+  const row = await findOr404(req.params.id);
+  if (!row.photo_file) {
+    throw new HttpError(404, 'PHOTO_NOT_FOUND', 'У речі немає фото');
+  }
+  res.sendFile(row.photo_file, { root: req.app.get('photosDir') });
+});
+
+// ---- PUT /inventory/:id/photo ----
+router.put('/:id/photo', upload.single('photo'), async (req, res) => {
+  const row = await findOr404(req.params.id);
+  if (!req.file) {
+    throw new HttpError(400, 'VALIDATION_ERROR', 'Потрібен файл у полі photo');
+  }
+
+  const dir = req.app.get('photosDir');
+  const newFile = await savePhoto(dir, req.file.buffer);
+
+  let updated;
+  try {
+    updated = await db.one(
+      'UPDATE inventory SET photo_file = $1 WHERE id = $2 RETURNING *',
+      [newFile, row.id]
+    );
+  } catch (err) {
+    await removePhoto(dir, newFile);
+    throw err;
+  }
+
+  await removePhoto(dir, row.photo_file);
+  res.json(toDto(updated, req));
+});
 // ===== сюди додаємо нові маршрути (над блоком 405) =====
 
 // ===== 405 =====
