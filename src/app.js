@@ -1,3 +1,4 @@
+import forms from './routes/forms.js';
 import express from 'express';
 import { notFound, errorHandler } from './errors.js';
 
@@ -7,7 +8,7 @@ export function createApp({ photosDir }) {
   app.set('json spaces', 2);
 
   // ===== сюди додаємо маршрути =====
-
+  app.use('/forms', forms);
   app.use(notFound);
   app.use(errorHandler);
   return app;
