@@ -67,6 +67,34 @@ router.get('/:id', async (req, res) => {
   const row = await findOr404(req.params.id);
   res.json(toDto(row, req));
 });
+// ---- PATCH /inventory/:id ----
+router.patch('/:id', express.json(), async (req, res) => {
+  if (!req.is('application/json')) {
+    throw new HttpError(415, 'UNSUPPORTED_MEDIA_TYPE', 'Очікується Content-Type: application/json');
+  }
+
+  const row = await findOr404(req.params.id);
+  const body = req.body ?? {};
+  const allowed = ['name', 'description'];
+  const keys = Object.keys(body);
+
+  if (keys.length === 0 || keys.some((key) => !allowed.includes(key))) {
+    throw new HttpError(400, 'VALIDATION_ERROR', 'Дозволено змінювати лише name та description');
+  }
+
+  const name = 'name' in body ? String(body.name).trim() : row.name;
+  const description = 'description' in body ? String(body.description) : row.description;
+
+  if (!name) {
+    throw new HttpError(400, 'VALIDATION_ERROR', 'name не може бути порожнім');
+  }
+
+  const updated = await db.one(
+    'UPDATE inventory SET name = $1, description = $2 WHERE id = $3 RETURNING *',
+    [name, description, row.id]
+  );
+  res.json(toDto(updated, req));
+});
 // ===== сюди додаємо нові маршрути (над блоком 405) =====
 
 // ===== 405 =====
